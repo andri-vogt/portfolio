@@ -33,7 +33,6 @@
   --text-hero: 32vw;
   --text-headline: 13.75vw;
   --text-body: clamp(1rem, 0.9rem + 0.45vw, 1.25rem);
-  --text-display: clamp(3.5rem, 10vw, 12rem);
   --text-mono: 0.75rem;
 }
 
@@ -116,14 +115,6 @@ body::before {
   font-family: var(--font-ibm-plex-mono), ui-monospace, monospace;
 }
 
-.text-display {
-  font-size: var(--text-display);
-  line-height: 0.88;
-  letter-spacing: -0.05em;
-  text-transform: uppercase;
-  font-weight: 900;
-}
-
 .text-section-title {
   font-family: var(--font-switzer), system-ui, sans-serif;
   font-size: 1.5rem;
@@ -195,9 +186,29 @@ body::before {
     margin-right: calc(var(--gutter) * -1);
   }
 
+  /* label | value row — label on col 1, value on the half-column line
+     (one 8-col track wide on desktop). Contact rows, CV details */
+  .label-row {
+    display: grid;
+    grid-template-columns: 5.5rem auto;
+    column-gap: var(--gap);
+  }
+
+  /* whole-row link that inverts to white on black on hover / focus. Padded out
+     and pulled back by the same amount, so the text never moves */
+  .invert-row {
+    padding: 0.4em 0.5em;
+    margin: -0.4em -0.5em;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
   @media (min-width: 768px) {
     .grid-swiss {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .label-row {
+      grid-template-columns: calc((var(--col) - var(--gap)) / 2) auto;
     }
   }
 }
@@ -233,13 +244,15 @@ body::before {
 /* unlayered so it wins over utilities; hover only on real pointers, so a tap on
    a phone doesn't leave a link stuck highlighted */
 @media (hover: hover) {
-  .link-underline:hover {
+  .link-underline:hover,
+  .invert-row:hover {
     background-color: var(--fg);
     color: var(--bg);
   }
 }
 
-.link-underline:focus-visible {
+.link-underline:focus-visible,
+.invert-row:focus-visible {
   background-color: var(--fg);
   color: var(--bg);
 }
@@ -301,27 +314,68 @@ body::before {
     transform: none !important;
   }
 
-  main.cv .grid {
+  /* on paper: no edge bleeds, no fluid gutters or poster-scale spacing */
+  main.cv .gutter-x {
+    padding-inline: 0 !important;
+  }
+
+  main.cv > section:first-of-type {
+    padding-top: 0 !important;
+  }
+
+  main.cv section,
+  main.cv footer {
+    margin-top: 1.75rem !important;
+    padding-bottom: 0 !important;
+  }
+
+  main.cv h1 + ul,
+  main.cv h2 + div {
+    margin-top: 0.75rem !important;
+  }
+
+  main.cv ul {
+    row-gap: 0.9rem !important;
+  }
+
+  main.cv h1,
+  main.cv h2 {
+    white-space: normal !important;
+  }
+
+  main.cv h1 *,
+  main.cv h2 * {
+    margin: 0 !important;
+    text-align: left !important;
+    clip-path: none !important;
+  }
+
+  /* 4-col rows stack; label | value rows stay side by side */
+  main.cv .grid-swiss {
     display: block !important;
   }
 
-  main.cv .grid > * + * {
-    margin-top: 0.75rem;
+  main.cv .grid-swiss > * + * {
+    margin-top: 0.25rem;
+  }
+
+  main.cv .label-row {
+    grid-template-columns: 6rem auto !important;
   }
 
   main.cv h1 {
     font-size: 2.25rem !important;
-    line-height: 1.1 !important;
-    letter-spacing: -0.02em !important;
+    line-height: 1.05 !important;
   }
 
-  main.cv h3 {
-    font-size: 1.125rem !important;
-    line-height: 1.3 !important;
+  main.cv h2 {
+    font-size: 1.25rem !important;
+    line-height: 1.2 !important;
   }
 
   main.cv p,
-  main.cv li {
+  main.cv li,
+  main.cv .text-body {
     font-size: 0.95rem !important;
     line-height: 1.45 !important;
   }

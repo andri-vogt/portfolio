@@ -39,7 +39,14 @@ export default function RootLayout({
   return (
     // browser extensions (e.g. cookie-banner blockers) inject classes on <html>
     // before hydration; suppress only this element's attribute mismatch
-    <html lang="en" className={ibmPlexMono.variable} suppressHydrationWarning>
+    // data-scroll-behavior: tells Next.js the smooth scrolling in globals.css is
+    // intentional, so it keeps route changes jumping straight to their target
+    <html
+      lang="en"
+      className={ibmPlexMono.variable}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <body>
         {children}
         <div className="swiss-grid"><div /><div /><div /><div /></div>

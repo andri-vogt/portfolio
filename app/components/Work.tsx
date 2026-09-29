@@ -6,7 +6,7 @@ import { motion, type Variants } from "framer-motion";
 import Link from "next/link";
 import { projects } from "@/data/projects";
 import workImage from "@/assets/tao-yuan-dK8uO7szEdk-unsplash.jpg";
-import { useLineReveal, useParallax, lineMask, parallaxLayer } from "./motion";
+import { useLineReveal, useParallax, lineMask, parallaxLayer, useFirstVisit } from "./motion";
 
 const parent: Variants = {
   hidden: {},
@@ -50,12 +50,13 @@ function ProjectRow({ project }: { project: (typeof projects)[number] }) {
 export default function Work() {
   const { ref, y } = useParallax();
   const line = useLineReveal();
+  const first = useFirstVisit("home");
 
   return (
     <motion.section
       id="work"
       variants={parent}
-      initial="hidden"
+      initial={first ? "hidden" : "show"}
       whileInView="show"
       viewport={{ once: true, amount: 0.15 }}
       className="mt-[var(--space-section)]"
@@ -84,7 +85,6 @@ export default function Work() {
                 src={workImage}
                 alt=""
                 fill
-                placeholder="blur"
                 sizes="(min-width: 768px) 32vw, 60vw"
                 className="object-cover grayscale"
               />

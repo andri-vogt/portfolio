@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { motion, type Variants } from "framer-motion";
 import heroImage from "@/assets/DSC00688.jpg";
-import { useLineReveal, useParallax, lineMask, parallaxLayer } from "./motion";
+import { useLineReveal, useParallax, lineMask, parallaxLayer, useFirstVisit } from "./motion";
 
 const parent: Variants = {
   hidden: {},
@@ -18,12 +18,13 @@ const child: Variants = {
 export default function Hero() {
   const { ref, y } = useParallax();
   const line = useLineReveal();
+  const first = useFirstVisit("home");
 
   return (
     <motion.section
       id="top"
       variants={parent}
-      initial="hidden"
+      initial={first ? "hidden" : "show"}
       animate="show"
       className="relative min-h-[100svh] flex flex-col justify-end pb-[12svh] md:pb-[var(--gutter)]"
     >
