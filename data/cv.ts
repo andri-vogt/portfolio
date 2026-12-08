@@ -1,96 +1,83 @@
-export type CVExperience = {
-  company: string;
-  role: string;
-  location?: string;
-  start: string;
-  end: string;
-  bullets: string[];
-};
-
-export type CVEducation = {
-  institution: string;
-  degree: string;
-  location?: string;
-  start: string;
-  end: string;
-  notes?: string;
-};
-
-export type CVSkillGroup = {
-  group: string;
-  items: string[];
+// One role or degree: title in bold with the workload after it, the
+// organisation under it; the years and a one-line description beside them.
+export type CVEntry = {
+  title: string;
+  load?: string;
+  org: string;
+  years: string;
+  description: string;
 };
 
 export type CV = {
-  summary?: string;
-  location: string;
+  name: string;
   email: string;
-  updated: string;
-  experience: CVExperience[];
-  education: CVEducation[];
-  skills: CVSkillGroup[];
+  location: string;
+  about: string;
+  experience: CVEntry[];
+  education: CVEntry[];
+  // groups are separated by a blank line: disciplines, tools, languages
+  skills: string[][];
 };
 
 export const cv: CV = {
-  summary:
-    "Designer and developer based in Zurich, working at the seam between editorial design and quiet, usable software.",
-  location: "Zurich, CH",
-  email: "andri.vogt@gmail.com",
-  updated: "April 2026",
+  name: "Andri Vogt",
+  email: "hello@andrivogt.com",
+  location: "Vaduz / Rapperswil",
+  about:
+    "UX and product designer with five years of experience in healthcare software. Working closely with hospital staff has taught me to design around real users and their daily work.",
   experience: [
     {
-      company: "INNOFORCE Est.",
-      role: "Product Owner",
-      location: "Zurich, CH",
-      start: "2023",
-      end: "present",
-      bullets: [
-        "[Replace with a concrete accomplishment — scope, impact, scale.]",
-        "[Replace with a concrete accomplishment — scope, impact, scale.]",
-        "[Replace with a concrete accomplishment — scope, impact, scale.]",
-      ],
+      title: "Product Owner",
+      load: "40%",
+      org: "INNOFORCE Est.",
+      years: "2025 – present",
+      description:
+        "Product ownership of a stock management system for hospitals and clinics.",
     },
     {
-      company: "INNOFORCE Est.",
-      role: "Application Specialist",
-      location: "Vaduz, LI",
-      start: "2021",
-      end: "2023",
-      bullets: [
-        "[Replace with a concrete accomplishment.]",
-        "[Replace with a concrete accomplishment.]",
-      ],
+      title: "Application Specialist",
+      load: "40%",
+      org: "INNOFORCE Est.",
+      years: "2021 – 2025",
+      description:
+        "Installations and customer support for a hospital information system used in ENT clinics.",
     },
   ],
   education: [
     {
-      institution: "Ostschweizer Fachhochschule",
-      degree: "BSc. Digital Design",
-      location: "St. Gallen, CH",
-      start: "2018",
-      end: "2022",
-      notes: "[Optional — thesis, honors, exchange.]",
+      title: "BSc Digital Design",
+      load: "60%",
+      org: "Ostschweizer Fachhochschule",
+      years: "2024 – present",
+      description:
+        "Studies in interaction design, user research and prototyping.",
     },
     {
-      institution: "Liechtensteinisches Gymnasium",
-      degree: "Matura",
-      location: "Vaduz, LI",
-      start: "2014",
-      end: "2018",
+      title: "BSc Computer Science",
+      load: "60%",
+      org: "Ostschweizer Fachhochschule",
+      years: "2022 – 2024",
+      description:
+        "Focus on software engineering, database and web development. Moved to Digital Design after four semesters.",
+    },
+    {
+      title: "Matura",
+      org: "Liechtensteinisches Gymnasium",
+      years: "2021",
+      description: "Specialisation in economics",
     },
   ],
   skills: [
-    {
-      group: "design",
-      items: ["Figma", "Type systems", "Editorial layout"],
-    },
-    {
-      group: "engineering",
-      items: ["TypeScript", "React", "Next.js", "Node.js"],
-    },
-    {
-      group: "languages",
-      items: ["German — native", "English — fluent"],
-    },
+    [
+      "UX design",
+      "Prototyping",
+      "User research",
+      "Collaborative design",
+      "Project management",
+      "Databases",
+      "Customer support",
+    ],
+    ["Figma", "HTML / CSS", "SQL"],
+    ["German (native)", "English (fluent, C1)", "French (B1)"],
   ],
 };

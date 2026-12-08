@@ -281,9 +281,146 @@ body::before {
   background: rgba(235, 111, 2, 0.04);
 }
 
+/* ─── CV ────────────────────────────────────────────────────────
+   The A4 design (Figma "A4 / 01 Classic – v2", 595 × 842) set in --u, one
+   design pixel. Phones: 12u is the body size and the columns stack. From md:
+   the design's grid, filling the column up to 1.2× body size. Print: 1pt, so
+   the page is the A4 artboard. */
+@layer components {
+  .cv-sheet {
+    --u: calc(var(--text-body) / 12);
+    padding-inline: var(--gutter);
+    padding-bottom: max(var(--space-section), env(safe-area-inset-bottom));
+    font-size: calc(12 * var(--u));
+    line-height: calc(14.7 * var(--u));
+  }
+
+  .cv-header {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: calc(16 * var(--u));
+  }
+
+  /* one line, as in the design. Switzer runs narrower than the design's
+     Helvetica Neue Black, so the name is sized to the design's width (400u;
+     it is 5.82em wide) on its 64u line, so the portrait still tucks under the
+     T. On phones it fills ~80% of the column instead */
+  .cv-name {
+    font-size: min(calc(68.75 * var(--u)), calc((100vw - 2 * var(--gutter)) * 0.14));
+    line-height: 0.931;
+    letter-spacing: -0.03125em;
+    font-weight: 900;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .cv-contact {
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--u));
+  }
+
+  .cv-contact-row {
+    display: grid;
+    grid-template-columns: calc(50 * var(--u)) auto;
+    column-gap: calc(9 * var(--u));
+  }
+
+  /* phones: from 74% of the column to the screen edge, over the end of the
+     name and clear of the contact values */
+  .cv-portrait {
+    position: absolute;
+    z-index: 10;
+    top: calc(21 * var(--u));
+    left: 74%;
+    right: calc(var(--gutter) * -1);
+    aspect-ratio: 180 / 148;
+    overflow: hidden;
+  }
+
+  .cv-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(48 * var(--u));
+    margin-top: calc(48 * var(--u));
+  }
+
+  .cv-section {
+    display: flex;
+    flex-direction: column;
+    gap: calc(24 * var(--u));
+  }
+
+  .cv-heading {
+    font-size: calc(32 * var(--u));
+    line-height: calc(29.9 * var(--u));
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+
+  /* phones: each entry stacks (title, organisation, years, description);
+     from md, title | years side by side as in the design */
+  .cv-entries {
+    display: flex;
+    flex-direction: column;
+    gap: calc(24 * var(--u));
+  }
+
+  .cv-entry {
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--u));
+  }
+
+  .cv-entries p + p {
+    margin-top: calc(4 * var(--u));
+  }
+
+  /* a blank line between skill groups */
+  .cv-skills ul + ul {
+    margin-top: calc(14.7 * var(--u));
+  }
+
+  @media (min-width: 768px) {
+    .cv-sheet {
+      --u: min(calc((100vw - 2 * var(--gutter)) / 555), calc(var(--text-body) / 10));
+    }
+
+    .cv-header,
+    .cv-content {
+      max-width: calc(555 * var(--u));
+    }
+
+    /* design: 395u in from the content edge, its visible 180u ending one
+       page margin (20u) past the content */
+    .cv-portrait {
+      top: calc(21 * var(--u));
+      right: auto;
+      left: calc(395 * var(--u));
+      width: calc(180 * var(--u));
+    }
+
+    .cv-content {
+      grid-template-columns: calc(150 * var(--u)) minmax(0, 1fr);
+      column-gap: calc(48 * var(--u));
+    }
+
+    .cv-entries {
+      display: grid;
+      grid-template-columns: calc(123 * var(--u)) minmax(0, 1fr);
+    }
+
+    .cv-entry {
+      display: contents;
+    }
+  }
+}
+
 @media print {
   @page {
-    margin: 18mm 16mm;
+    size: A4;
+    margin: 0;
   }
 
   :root,
@@ -303,91 +440,59 @@ body::before {
     display: none !important;
   }
 
-  main.cv {
-    padding: 0 !important;
-    min-height: 0 !important;
-  }
-
+  /* the CV prints as the A4 artboard: 1u = 1pt, 20pt page margin */
   main.cv,
   main.cv * {
     opacity: 1 !important;
     transform: none !important;
   }
 
-  /* on paper: no edge bleeds, no fluid gutters or poster-scale spacing */
-  main.cv .gutter-x {
-    padding-inline: 0 !important;
-  }
-
-  main.cv > section:first-of-type {
+  main.cv > div {
     padding-top: 0 !important;
   }
 
-  main.cv section,
-  main.cv footer {
-    margin-top: 1.75rem !important;
-    padding-bottom: 0 !important;
-  }
-
-  main.cv h1 + ul,
-  main.cv h2 + div {
-    margin-top: 0.75rem !important;
-  }
-
-  main.cv ul {
-    row-gap: 0.9rem !important;
-  }
-
-  main.cv h1,
-  main.cv h2 {
-    white-space: normal !important;
-  }
-
-  main.cv h1 *,
-  main.cv h2 * {
+  main.cv .cv-sheet {
+    --u: 1pt;
     margin: 0 !important;
-    text-align: left !important;
-    clip-path: none !important;
+    padding: calc(20 * var(--u)) !important;
   }
 
-  /* 4-col rows stack; label | value rows stay side by side */
-  main.cv .grid-swiss {
-    display: block !important;
+  main.cv .cv-header,
+  main.cv .cv-content {
+    max-width: calc(555 * var(--u));
   }
 
-  main.cv .grid-swiss > * + * {
-    margin-top: 0.25rem;
+  main.cv .cv-name {
+    font-size: calc(68.75 * var(--u));
   }
 
-  main.cv .label-row {
-    grid-template-columns: 6rem auto !important;
+  main.cv .cv-portrait {
+    right: auto;
+    left: calc(395 * var(--u));
+    width: calc(180 * var(--u));
   }
 
-  main.cv h1 {
-    font-size: 2.25rem !important;
-    line-height: 1.05 !important;
+  main.cv .cv-content {
+    grid-template-columns: calc(150 * var(--u)) minmax(0, 1fr);
+    column-gap: calc(48 * var(--u));
   }
 
-  main.cv h2 {
-    font-size: 1.25rem !important;
-    line-height: 1.2 !important;
+  main.cv .cv-entries {
+    display: grid;
+    grid-template-columns: calc(123 * var(--u)) minmax(0, 1fr);
   }
 
-  main.cv p,
-  main.cv li,
-  main.cv .text-body {
-    font-size: 0.95rem !important;
-    line-height: 1.45 !important;
+  main.cv .cv-entry {
+    display: contents;
   }
 
-  main.cv section,
-  main.cv > * {
-    page-break-inside: auto;
+  main.cv .link-underline {
+    padding: 0;
+    margin: 0;
   }
 
-  main.cv h2,
-  main.cv h3 {
-    page-break-after: avoid;
+  main.cv .cv-section {
+    break-inside: avoid;
   }
 
   a[href]::after {
