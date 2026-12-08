@@ -5,9 +5,9 @@ export default function PrintButton() {
     <button
       type="button"
       onClick={() => window.print()}
-      className="no-print font-mono text-[length:var(--text-mono)] uppercase tracking-[0.1em] link-underline self-start cursor-pointer text-left"
+      className="no-print font-mono lowercase link-underline cursor-pointer text-left"
     >
-      [ Download PDF ]
+      [ download pdf ]
     </button>
   );
 }

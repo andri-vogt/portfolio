@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, type Variants } from "framer-motion";
 import aboutImage from "@/assets/jeevan-katel--2PE4LUihDQ-unsplash.jpg";
-import { useLineReveal, useParallax, lineMask, parallaxLayer } from "./motion";
+import { useLineReveal, useParallax, lineMask, parallaxLayer, useFirstVisit } from "./motion";
 
 const parent: Variants = {
   hidden: {},
@@ -28,7 +28,6 @@ function Mountains({ className, sizes }: { className: string; sizes: string }) {
           src={aboutImage}
           alt=""
           fill
-          placeholder="blur"
           sizes={sizes}
           className="object-cover grayscale"
         />
@@ -39,12 +38,13 @@ function Mountains({ className, sizes }: { className: string; sizes: string }) {
 
 export default function About() {
   const line = useLineReveal();
+  const first = useFirstVisit("home");
 
   return (
     <motion.section
       id="about"
       variants={parent}
-      initial="hidden"
+      initial={first ? "hidden" : "show"}
       whileInView="show"
       viewport={{ once: true, amount: 0.1 }}
       className="mt-[var(--space-section)]"
@@ -71,15 +71,19 @@ export default function About() {
             where the column is too narrow to justify without big word gaps */}
         <div className="text-body text-justify hyphens-auto md:hyphens-manual">
           <motion.p variants={child}>
-            I&apos;m a digital designer and developer based in Zurich, working
-            at the seam between editorial design and quiet, usable software.
-            Most of what I make is for small teams who want one careful thing
-            rather than ten hurried ones.
+            Hi, I&apos;m a digital designer based in Rapperswil, and I&apos;m a
+            big believer that good design should quietly do its job and get out
+            of your way. The best products just work.
           </motion.p>
           <motion.p variants={child} className="mt-[1.6em]">
-            My practice is built around restraint — typography that earns the
-            page, interfaces that don&apos;t announce themselves, and tools
-            that stay out of their own way.
+            I&apos;m happiest in the details. I&apos;m the person nudging a
+            button two pixels to the left, tweaking an animation until it feels
+            just right, or rewriting a label for the fifth time because the
+            fourth one was almost there.
+          </motion.p>
+          <motion.p variants={child} className="mt-[1.6em]">
+            When I&apos;m not obsessing over pixels, you&apos;ll probably find me skiing or climbing in the
+            mountains.
           </motion.p>
           <motion.div variants={child} className="mt-[1.6em]">
             <Link href="/cv" className="font-mono link-underline">

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { motion, type Variants } from "framer-motion";
 import flowerImage from "@/assets/flower.jpg";
-import { useLineReveal, lineMask } from "./motion";
+import { useLineReveal, lineMask, useFirstVisit } from "./motion";
 
 const parent: Variants = {
   hidden: {},
@@ -22,12 +22,13 @@ const links = [
 
 export default function Contact() {
   const line = useLineReveal();
+  const first = useFirstVisit("home");
 
   return (
     <motion.section
       id="contact"
       variants={parent}
-      initial="hidden"
+      initial={first ? "hidden" : "show"}
       whileInView="show"
       viewport={{ once: true, amount: 0.1 }}
       className="mt-[var(--space-section)]"
@@ -41,10 +42,7 @@ export default function Contact() {
         </span>
       </h2>
 
-      {/* each row is one link: label on col 1, value on the half-column line (the
-          label track is one 8-col track wide on desktop). On hover / focus the whole
-          row inverts to white on black, like the project rows; the block is padded out
-          and pulled back by the same amount, so nothing moves */}
+      {/* each row is one link (label | value) that inverts on hover / focus */}
       <ul className="gutter-x flex flex-col items-start gap-y-5 md:gap-y-6 text-body mt-8 md:mt-[4.8vw]">
         {links.map((link) => (
           <motion.li key={link.href} variants={child}>
@@ -52,7 +50,7 @@ export default function Contact() {
               href={link.href}
               target={link.href.startsWith("http") ? "_blank" : undefined}
               rel={link.href.startsWith("http") ? "noreferrer" : undefined}
-              className="grid grid-cols-[5.5rem_auto] md:grid-cols-[calc((var(--col)_-_var(--gap))/2)_auto] gap-x-[var(--gap)] py-[0.4em] -my-[0.4em] px-[0.5em] -mx-[0.5em] transition-colors duration-150 hover:bg-[color:var(--fg)] hover:text-[color:var(--bg)] focus-visible:bg-[color:var(--fg)] focus-visible:text-[color:var(--bg)]"
+              className="label-row invert-row"
             >
               <span>{link.kind}</span>
               <span>[ {link.label} ]</span>

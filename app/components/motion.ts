@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   useReducedMotion,
   useScroll,
@@ -10,6 +10,26 @@ import {
 
 /** Slow-out curve shared by every scroll-triggered reveal on the page. */
 export const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
+// Keys of pages whose entrance animations have already played. Module state
+// survives client-side navigation but not a full reload.
+const seen = new Set<string>();
+
+/**
+ * True the first time a page (by key) mounts in this session. Returning to a
+ * page — e.g. from a project back to the home page — should show it at once:
+ * replaying every reveal while the router jumps to #work left the page blank
+ * or half-drawn. Use it as `initial={first ? "hidden" : "show"}`.
+ */
+export function useFirstVisit(key: string) {
+  const [first] = useState(() => !seen.has(key));
+
+  useEffect(() => {
+    seen.add(key);
+  }, [key]);
+
+  return first;
+}
 
 /**
  * Scroll-linked drift for an image inside an `overflow-hidden` frame.

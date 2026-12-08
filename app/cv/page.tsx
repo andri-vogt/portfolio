@@ -1,8 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { motion, type Variants } from "framer-motion";
-import { cv } from "@/data/cv";
+import { cv, type CVEntry } from "@/data/cv";
+import portrait from "@/assets/DSC00688.jpg";
+import Nav from "../components/Nav";
 import PrintButton from "./PrintButton";
 
 const parent: Variants = {
@@ -15,254 +18,141 @@ const child: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
 };
 
-function SectionHeader({ title, label }: { title: string; label: string }) {
+// The CV is the A4 design (Figma "A4 / 01 Classic – v2") set in --u, one
+// design pixel: it scales with the body text on screen and is exactly 1pt in
+// print, so the PDF matches the A4 artboard. Sizes live in globals.css (.cv-*).
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <motion.div
-      variants={child}
-      className="grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-8 items-end mt-16 md:mt-24 mb-6 md:mb-8"
+    <motion.section
+      variants={parent}
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, amount: 0.1 }}
+      className="cv-section"
     >
-      <h2 className="text-section-title col-span-1 md:col-span-1">{title}</h2>
-      <div className="hidden md:block" />
-      <div className="hidden md:block" />
-      <span className="text-mono-label justify-self-end md:justify-self-end self-end">
-        {label}
-      </span>
-    </motion.div>
+      <motion.h2 variants={child} className="cv-heading">
+        {title}
+      </motion.h2>
+      <motion.div variants={child}>{children}</motion.div>
+    </motion.section>
   );
 }
 
+// title (bold) + workload, organisation | years, description
+function Entries({ entries }: { entries: CVEntry[] }) {
+  return (
+    <ul className="cv-entries">
+      {entries.map((entry) => (
+        <li key={`${entry.title}-${entry.years}`} className="cv-entry">
+          <div>
+            <p>
+              <strong className="font-bold">{entry.title}</strong>
+              {entry.load ? ` (${entry.load})` : null}
+            </p>
+            <p>{entry.org}</p>
+          </div>
+          <div>
+            <p>{entry.years}</p>
+            <p>{entry.description}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const contact = [
+  { label: "Email", value: cv.email, href: `mailto:${cv.email}` },
+  { label: "Based in", value: cv.location },
+];
+
 export default function CVPage() {
   return (
-    <main className="cv min-h-screen px-6 md:px-10 pt-20 md:pt-24 pb-32 md:pb-40">
-      {/* top bar: back link + curriculum vitae label */}
+    <main className="cv">
+      <Nav />
+
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="no-print grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-8 items-center py-3"
+        variants={parent}
+        initial="hidden"
+        animate="show"
+        className="pt-[calc(var(--space-section)_+_env(safe-area-inset-top))]"
       >
-        <Link
-          href="/#about"
-          className="font-mono text-[length:var(--text-mono)] uppercase tracking-[0.1em] link-underline justify-self-start"
-        >
-          [ ← back ]
-        </Link>
-        <div className="hidden md:block" />
-        <div className="hidden md:block" />
-        <span className="text-mono-label justify-self-end">
-          fig. 04 | curriculum vitae
-        </span>
-      </motion.div>
-
-      <motion.section variants={parent} initial="hidden" animate="show">
-        {/* HERO: massive name + meta column */}
+        {/* back + print — same bracket links as the project pages; back sits
+            right on phones (like the project pages), left from md up */}
         <motion.div
           variants={child}
-          className="grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-8 items-end mt-10 md:mt-16"
+          className="no-print gutter-x text-body flex flex-row-reverse md:flex-row justify-between items-baseline"
         >
-          <h1
-            className="col-span-2 md:col-span-3 font-sans font-black uppercase leading-[0.85] tracking-[-0.05em]"
-            style={{ fontSize: "clamp(3rem, 12vw, 10rem)" }}
-          >
-            Andri<br />Vogt.
-          </h1>
-
-          <div className="col-span-2 md:col-span-1 flex flex-col gap-5 pb-2">
-            <div className="flex flex-col gap-1">
-              <span className="text-mono-label">based</span>
-              <span className="font-mono text-sm">{cv.location}</span>
-            </div>
-            <div className="flex flex-col gap-1">
-              <span className="text-mono-label">email</span>
-              <a
-                href={`mailto:${cv.email}`}
-                className="font-mono text-sm link-underline self-start"
-              >
-                [ {cv.email} ]
-              </a>
-            </div>
-            <div className="flex flex-col gap-1">
-              <span className="text-mono-label">updated</span>
-              <span className="font-mono text-sm">{cv.updated}</span>
-            </div>
-            <div className="mt-2">
-              <PrintButton />
-            </div>
-          </div>
+          <Link href="/#about" className="font-mono lowercase link-underline">
+            [ back ]
+          </Link>
+          <PrintButton />
         </motion.div>
 
-        {/* heavy structural rule */}
-        <motion.hr variants={child} className="rule mt-16 md:mt-24" />
+        <article className="cv-sheet mt-8 md:mt-[3.3vw]">
+          <header className="cv-header">
+            <motion.h1 variants={child} className="cv-name">
+              {cv.name}
+            </motion.h1>
 
-        {/* PROFILE */}
-        <SectionHeader title="Profile" label="summary" />
-        <motion.div
-          variants={child}
-          className="grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-8"
-        >
-          <div className="hidden md:block" />
-          <div className="col-span-2 md:col-span-3">
-            {cv.summary ? (
-              <p className="font-sans text-xl md:text-2xl leading-[1.4] font-medium">
-                {cv.summary}
-              </p>
-            ) : null}
-          </div>
-        </motion.div>
+            <motion.dl variants={child} className="cv-contact">
+              {contact.map((row) => (
+                <div key={row.label} className="cv-contact-row">
+                  <dt>{row.label}</dt>
+                  <dd>
+                    {row.href ? (
+                      <a href={row.href} className="link-underline">
+                        {row.value}
+                      </a>
+                    ) : (
+                      row.value
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </motion.dl>
 
-        <motion.hr variants={child} className="rule-thin mt-16 md:mt-24" />
+            {/* portrait over the end of the name, running to the page edge */}
+            <motion.div variants={child} className="cv-portrait">
+              <Image
+                src={portrait}
+                alt="Portrait of Andri Vogt"
+                fill
+                priority
+                sizes="(min-width: 768px) 360px, 30vw"
+                className="object-cover object-[81%_50%] grayscale"
+              />
+            </motion.div>
+          </header>
 
-        {/* EXPERIENCE */}
-        <SectionHeader title="Experience" label="roles" />
-        <motion.div
-          variants={child}
-          className="flex flex-col gap-10 md:gap-14"
-        >
-          {cv.experience.map((role, i) => (
-            <div
-              key={`${role.company}-${i}`}
-              className="grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-8 items-start"
-            >
-              {/* col 1 empty on desktop */}
-              <div className="hidden md:block" />
+          <div className="cv-content">
+            <Section title="About">
+              <p>{cv.about}</p>
+            </Section>
 
-              {/* main content cols 2-3 */}
-              <div className="col-span-2 md:col-span-2">
-                <h3 className="font-sans text-xl md:text-2xl leading-[1.3] font-medium">
-                  {role.role}
-                  <span className="text-[color:var(--muted)]">
-                    {" — "}
-                    {role.company}
-                  </span>
-                </h3>
-                {role.bullets.length > 0 ? (
-                  <ul className="mt-5 md:mt-6 flex flex-col gap-2 font-sans text-base md:text-lg leading-[1.5]">
-                    {role.bullets.map((bullet, j) => (
-                      <li key={j} className="flex gap-3">
-                        <span
-                          aria-hidden
-                          className="font-mono text-sm text-[color:var(--muted)] select-none pt-1.5"
-                        >
-                          —
-                        </span>
-                        <span>{bullet}</span>
-                      </li>
+            <Section title="Experience">
+              <Entries entries={cv.experience} />
+            </Section>
+
+            <Section title="Skills">
+              <div className="cv-skills">
+                {cv.skills.map((group, i) => (
+                  <ul key={i}>
+                    {group.map((skill) => (
+                      <li key={skill}>{skill}</li>
                     ))}
                   </ul>
-                ) : null}
-              </div>
-
-              {/* meta col 4 */}
-              <div className="col-span-2 md:col-span-1 flex flex-col gap-4">
-                <div className="flex flex-col gap-1">
-                  <span className="text-mono-label">years</span>
-                  <span className="font-mono text-sm">
-                    {role.start} — {role.end}
-                  </span>
-                </div>
-                {role.location ? (
-                  <div className="flex flex-col gap-1">
-                    <span className="text-mono-label">location</span>
-                    <span className="font-mono text-sm">{role.location}</span>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          ))}
-        </motion.div>
-
-        <motion.hr variants={child} className="rule-thin mt-16 md:mt-24" />
-
-        {/* EDUCATION */}
-        <SectionHeader title="Education" label="schools" />
-        <motion.div
-          variants={child}
-          className="flex flex-col gap-10 md:gap-14"
-        >
-          {cv.education.map((entry, i) => (
-            <div
-              key={`${entry.institution}-${i}`}
-              className="grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-8 items-start"
-            >
-              <div className="hidden md:block" />
-
-              <div className="col-span-2 md:col-span-2">
-                <h3 className="font-sans text-xl md:text-2xl leading-[1.3] font-medium">
-                  {entry.degree}
-                  <span className="text-[color:var(--muted)]">
-                    {" — "}
-                    {entry.institution}
-                  </span>
-                </h3>
-                {entry.notes ? (
-                  <p className="mt-5 md:mt-6 font-sans text-base md:text-lg leading-[1.5]">
-                    {entry.notes}
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="col-span-2 md:col-span-1 flex flex-col gap-4">
-                <div className="flex flex-col gap-1">
-                  <span className="text-mono-label">years</span>
-                  <span className="font-mono text-sm">
-                    {entry.start} — {entry.end}
-                  </span>
-                </div>
-                {entry.location ? (
-                  <div className="flex flex-col gap-1">
-                    <span className="text-mono-label">location</span>
-                    <span className="font-mono text-sm">{entry.location}</span>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          ))}
-        </motion.div>
-
-        <motion.hr variants={child} className="rule-thin mt-16 md:mt-24" />
-
-        {/* SKILLS */}
-        <SectionHeader title="Skills" label="stack" />
-        <motion.div
-          variants={child}
-          className="flex flex-col gap-8 md:gap-10"
-        >
-          {cv.skills.map((group) => (
-            <div
-              key={group.group}
-              className="grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-8 items-start"
-            >
-              <div className="hidden md:block" />
-              <ul className="col-span-2 md:col-span-2 flex flex-wrap gap-x-6 gap-y-2 font-sans text-xl md:text-2xl leading-[1.4] font-medium">
-                {group.items.map((item, i) => (
-                  <li key={i}>
-                    {item}
-                    {i < group.items.length - 1 ? (
-                      <span className="text-[color:var(--muted)]"> /</span>
-                    ) : null}
-                  </li>
                 ))}
-              </ul>
-              <span className="text-mono-label col-span-2 md:col-span-1 md:pt-2">
-                {group.group}
-              </span>
-            </div>
-          ))}
-        </motion.div>
+              </div>
+            </Section>
 
-        {/* footer mark */}
-        <motion.div
-          variants={child}
-          className="grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-8 mt-24 md:mt-40 py-4 border-t border-[color:var(--fg)]"
-        >
-          <span className="text-mono-label">&copy; 2026</span>
-          <div className="hidden md:block" />
-          <div className="hidden md:block" />
-          <span className="text-mono-label text-right">
-            end of document | rev. 01
-          </span>
-        </motion.div>
-      </motion.section>
+            <Section title="Education">
+              <Entries entries={cv.education} />
+            </Section>
+          </div>
+        </article>
+      </motion.div>
     </main>
   );
 }
